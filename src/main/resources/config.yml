@@ -240,3 +240,20 @@ language: en.yml
 #                                         默认 normal + curse，special 3%，spell 1%，artifact 0
 # 新增附魔先定标签，标签决定它能从哪条渠道流进服务器，避免顶级附魔从村民柜台漏出去。
 
+# ================= 新手手册 / Guide Book =================
+# /aeath book 发放《以太之境 · 指南》；/aeath book menu 打开章节菜单。
+# 所有开关：写 1 = 开启，写 0 = 关闭（也接受 true / false）。
+book:
+  # 1 = 玩家进服自动发放；0 = 不自动发放（仍可用 /aeath book 手动发）
+  on-join: 1
+  # 1 = 每个玩家只发一次；0 = 每次进服都发
+  once: 1
+  # 书的标题与作者，支持 & 颜色符
+  title: "&0以太之境 · 指南"
+  author: "&8Aether Studio"
+  # 章节开关：1 出现在书里和菜单里，0 隐藏
+  page-version: 1   # I 插件版本（读 GitHub 最新 release，与 OP / 控制台 /aeath update 一致）
+  page-content: 1   # II 插件内容与介绍
+  page-updates: 1   # II 最新插件更新内容
+  page-credits: 1   # III 鸣谢名单
+

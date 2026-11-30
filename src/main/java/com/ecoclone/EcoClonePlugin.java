@@ -45,6 +45,7 @@ public final class EcoClonePlugin extends JavaPlugin {
     private EnchantManager manager;
     private EnchantConditions enchantConditions;
     private AttributeManager attributes;
+    private GuideBook guideBook;
     private AdvancedEnchantListener advancedListener;
     private GuiListener guiListener;
     private ArtifactListener artifactListener;
@@ -94,6 +95,7 @@ public final class EcoClonePlugin extends JavaPlugin {
             manager.load();
             attributes = new AttributeManager(this);
             attributes.load(manager.rawConfig());
+            guideBook = new GuideBook(this);
             enchantConditions = new EnchantConditions(this);
             EnchantGate.bind(enchantConditions);
             EnchantGate.bindManager(manager);
@@ -127,6 +129,7 @@ public final class EcoClonePlugin extends JavaPlugin {
             getServer().getPluginManager().registerEvents(new ArmorListener(this, manager), this);
             getServer().getPluginManager().registerEvents(new UtilityListener(this, manager), this);
             getServer().getPluginManager().registerEvents(new UpdateNotifyListener(this), this);
+            getServer().getPluginManager().registerEvents(guideBook, this);
             getServer().getPluginManager().registerEvents(new DeathListener(this, manager), this);
             getServer().getPluginManager().registerEvents(new VillagerTradeListener(this, manager), this);
             getServer().getPluginManager().registerEvents(new LootInjectListener(this, manager), this);
@@ -280,9 +283,25 @@ public final class EcoClonePlugin extends JavaPlugin {
         });
     }
 
-    /** 取最新 release；5 分钟内复用缓存 */
-    private String[] latestRelease() {
+    /** 新手手册用：5 分钟内有效的 release 缓存，没有就返回 null（不阻塞主线程） */
+    public String[] releaseCacheOrNull() {
         long now = System.currentTimeMillis();
+        if (cachedRelease != null && now - cachedAt < 300_000L) {
+            return cachedRelease;
+        }
+        return null;
+    }
+
+    /** 异步拉取最新 release，回到主线程回调（失败回调 null） */
+    public void fetchReleaseAsync(java.util.function.Consumer<String[]> callback) {
+        getServer().getScheduler().runTaskAsynchronously(this, () -> {
+            String[] rel = latestRelease();
+            getServer().getScheduler().runTask(this, () -> callback.accept(rel));
+        });
+    }
+
+    /** 取最新 release；5 分钟内复用缓存 */
+    private String[] latestRelease() {        long now = System.currentTimeMillis();
         if (cachedRelease != null && now - cachedAt < 300_000L) {
             return cachedRelease;
         }
@@ -394,6 +413,10 @@ public final class EcoClonePlugin extends JavaPlugin {
         return attributes;
     }
 
+    public GuideBook guideBook() {
+        return guideBook;
+    }
+
     /** 自定义条件 + 触发器 */
     public EnchantConditions conditions() {
         return enchantConditions;
@@ -403,6 +426,9 @@ public final class EcoClonePlugin extends JavaPlugin {
         manager.load();
         if (attributes != null) {
             attributes.load(manager.rawConfig());
+        }
+        if (guideBook != null) {
+            guideBook.reload();
         }
         if (enchantConditions != null) {
             enchantConditions.reload();

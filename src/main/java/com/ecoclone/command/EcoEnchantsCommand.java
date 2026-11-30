@@ -3,6 +3,7 @@ package com.ecoclone.command;
 import com.ecoclone.EcoClonePlugin;
 import com.ecoclone.EnchantManager;
 import com.ecoclone.Enchants;
+import com.ecoclone.GuideBook;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -97,6 +98,49 @@ public final class EcoEnchantsCommand implements CommandExecutor, TabCompleter {
                 }
                 plugin.reload();
                 sender.sendMessage(manager.prefix() + manager.msg("commands.reload"));
+                return true;
+            }
+            case "book" -> {
+                if (!sender.hasPermission("ecoenchants.command.book")) {
+                    noPerm(sender);
+                    return true;
+                }
+                String sub = args.length > 1 ? args[1].toLowerCase() : "give";
+                GuideBook gb = plugin.guideBook();
+                if (gb == null) {
+                    sender.sendMessage(manager.prefix() + manager.color("&c手册未初始化，请先 /aeath reload。"));
+                    return true;
+                }
+                if (sub.equals("menu")) {
+                    Player target = resolvePlayer(sender, args.length > 2 ? args[2] : null);
+                    if (target == null) {
+                        return true;
+                    }
+                    gb.openMenu(target);
+                    sender.sendMessage(manager.prefix() + manager.color("&a已为 &e" + target.getName() + " &a打开手册菜单。"));
+                    return true;
+                }
+                java.util.List<String> chapters = java.util.List.of("version", "content", "updates", "credits");
+                if (sub.equals("give") || chapters.contains(sub)) {
+                    Player target = resolvePlayer(sender, args.length > 2 ? args[2] : null);
+                    if (target == null) {
+                        return true;
+                    }
+                    ItemStack book = sub.equals("give")
+                            ? gb.buildBook()
+                            : gb.buildBook(java.util.List.of(sub));
+                    if (target.getInventory().firstEmpty() == -1) {
+                        target.getWorld().dropItemNaturally(target.getLocation(), book);
+                    } else {
+                        target.getInventory().addItem(book);
+                    }
+                    gb.ensureLatest(target);
+                    sender.sendMessage(manager.prefix() + manager.color(
+                            "&a已给予 &e" + target.getName() + " &a手册（" + (sub.equals("give") ? "全部章节" : sub) + "）。"));
+                    return true;
+                }
+                sender.sendMessage(manager.prefix() + manager.color(
+                        "&c用法：/aeath book [menu|version|content|updates|credits] [玩家]"));
                 return true;
             }
             case "attrs", "elements" -> {
@@ -687,12 +731,15 @@ public final class EcoEnchantsCommand implements CommandExecutor, TabCompleter {
         List<String> subs = List.of("help", "giverandombook", "randomenchant", "givebook", "scroll",
                 "enchant", "set", "gui", "wipe", "reload", "artifact", "admin", "rainbow", "aether", "dawn",
                 "abyss", "hoe", "wrath", "armor", "gem", "gemlv", "socket", "gems", "geminfo",
-                "version", "update", "import", "conditions");
+                "version", "update", "import", "conditions", "attrs", "elements", "book");
         if (args.length == 1) {
             return filter(subs, args[0]);
         }
         String head = args[0].toLowerCase();
         if (args.length == 2) {
+            if (head.equals("book")) {
+                return filter(List.of("menu", "version", "content", "updates", "credits", "give"), args[1]);
+            }
             if (head.equals("gem") || head.equals("gemlv") || head.equals("gems")) {
                 return filter(plugin.gemManager().defs().keySet(), args[1]);
             }
@@ -814,6 +861,7 @@ public final class EcoEnchantsCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(manager.color(" &e/aeath import <附魔键> [直链] [--force] &7- 从市场导入附魔配置"));
         sender.sendMessage(manager.color(" &e/aeath conditions <附魔键> &7- 查看该附魔的条件与触发器"));
         sender.sendMessage(manager.color(" &e/aeath attrs [玩家] &7- 查看玩家身上的元素强度（别名 /aeath elements）"));
+        sender.sendMessage(manager.color(" &e/aeath book [menu|章节] [玩家] &7- 发放《以太之境 · 指南》手册 / 打开章节菜单"));
         sender.sendMessage(manager.color("&7提示 / Tips："));
         sender.sendMessage(manager.color(" &7宝石完整清单：&e/aeath gems"));
         sender.sendMessage(manager.color(" &7附魔键补全：输入 &e/aeath givebook <空格> &7后按 Tab"));
