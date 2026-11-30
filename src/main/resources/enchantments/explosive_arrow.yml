@@ -19,11 +19,9 @@ general-config:
   conflicts: []
   maximum-level: 2
 
-# 属性加成（每级），v1.4.9.0 属性系统
+# 元素加成（每级），v1.4.10.0 元素系统
 attributes:
-  crit_chance: 1.5
-  penetration: 2.2
-  crit_damage: 6.0
-
+  fire: 2.8
+  wind: 2.5
 config:
   power: 1.5

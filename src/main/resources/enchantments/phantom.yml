@@ -18,8 +18,7 @@ general-config:
   conflicts: []
   maximum-level: 10
 
-# 属性加成（每级），v1.4.9.0 属性系统
+# 元素加成（每级），v1.4.10.0 元素系统
 attributes:
-  dodge: 1.8
-
+  fire: 2.5
 config: {}

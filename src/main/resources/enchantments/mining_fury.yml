@@ -18,12 +18,10 @@ general-config:
   conflicts: []
   maximum-level: 3
 
-# 属性加成（每级），v1.4.9.0 属性系统
+# 元素加成（每级），v1.4.10.0 元素系统
 attributes:
-  luck: 0.9
-  attack_speed: 3.0
-  xp_bonus: 3.8
-
+  wind: 2.5
+  nature: 2.5
 config:
   chance: 1.0
   duration: 0

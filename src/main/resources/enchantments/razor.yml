@@ -18,10 +18,8 @@ general-config:
   conflicts: []
   maximum-level: 8
 
-# 属性加成（每级），v1.4.9.0 属性系统
+# 元素加成（每级），v1.4.10.0 元素系统
 attributes:
-  attack_damage: 2.0
-  crit_damage: 12.0
-
+  thunder: 2.4
 config:
   multiplier: 0.25

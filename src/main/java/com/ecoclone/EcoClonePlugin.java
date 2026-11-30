@@ -403,9 +403,6 @@ public final class EcoClonePlugin extends JavaPlugin {
         manager.load();
         if (attributes != null) {
             attributes.load(manager.rawConfig());
-            for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) {
-                attributes.apply(p);
-            }
         }
         if (enchantConditions != null) {
             enchantConditions.reload();

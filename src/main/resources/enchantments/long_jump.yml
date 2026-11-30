@@ -18,12 +18,10 @@ general-config:
   conflicts: []
   maximum-level: 3
 
-# 属性加成（每级），v1.4.9.0 属性系统
+# 元素加成（每级），v1.4.10.0 元素系统
 attributes:
-  movement_speed: 2.6
-  attack_damage: 0.5
-  knockback_resistance: 2.6
-
+  wind: 2.2
+  fire: 2.5
 config:
   chance: 1.0
   duration: 0

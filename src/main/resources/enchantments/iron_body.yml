@@ -18,10 +18,9 @@ general-config:
   conflicts: []
   maximum-level: 4
 
-# 属性加成（每级），v1.4.9.0 属性系统
+# 元素加成（每级），v1.4.10.0 元素系统
 attributes:
-  armor: 1.4
-  armor_toughness: 0.7
-
+  earth: 3.0
+  light: 2.2
 config:
   chance: 0.1

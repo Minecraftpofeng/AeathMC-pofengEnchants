@@ -99,7 +99,7 @@ public final class EcoEnchantsCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(manager.prefix() + manager.msg("commands.reload"));
                 return true;
             }
-            case "attrs" -> {
+            case "attrs", "elements" -> {
                 if (!sender.hasPermission("ecoenchants.command.attrs")) {
                     noPerm(sender);
                     return true;
@@ -108,7 +108,7 @@ public final class EcoEnchantsCommand implements CommandExecutor, TabCompleter {
                 if (target == null) {
                     return true;
                 }
-                sender.sendMessage(manager.color("&6" + target.getName() + " 的属性总览 Attributes:"));
+                sender.sendMessage(manager.color("&6" + target.getName() + " 的元素总览 Elements:"));
                 for (String line : plugin.attributes().describe(target, manager)) {
                     sender.sendMessage(line);
                 }
@@ -813,7 +813,7 @@ public final class EcoEnchantsCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(manager.color(" &e/aeath update &7- 检测更新"));
         sender.sendMessage(manager.color(" &e/aeath import <附魔键> [直链] [--force] &7- 从市场导入附魔配置"));
         sender.sendMessage(manager.color(" &e/aeath conditions <附魔键> &7- 查看该附魔的条件与触发器"));
-        sender.sendMessage(manager.color(" &e/aeath attrs [玩家] &7- 查看玩家身上的属性汇总"));
+        sender.sendMessage(manager.color(" &e/aeath attrs [玩家] &7- 查看玩家身上的元素强度（别名 /aeath elements）"));
         sender.sendMessage(manager.color("&7提示 / Tips："));
         sender.sendMessage(manager.color(" &7宝石完整清单：&e/aeath gems"));
         sender.sendMessage(manager.color(" &7附魔键补全：输入 &e/aeath givebook <空格> &7后按 Tab"));
