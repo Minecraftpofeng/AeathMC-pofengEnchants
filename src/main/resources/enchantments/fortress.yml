@@ -18,6 +18,11 @@ general-config:
   conflicts: []
   maximum-level: 4
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  armor: 1.0
+  knockback_resistance: 10.4
+
 config:
   chance: 0.2
   duration: 0

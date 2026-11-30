@@ -1,29 +1,28 @@
 #
-# 
-Explosion Ward
- EcoEnchant
+# Explosion Ward EcoEnchant
 #
-name: "
-Explosion Ward
-"
-description: 
-Reduces explosion damage
+name: "Explosion Ward"
+description: Reduces explosion damage
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-uncommon
+  rarity: uncommon
 
 general-config:
   targets:
   - armor
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  armor: 0.4
+  armor_toughness: 0.2
+  attack_damage: 0.4
 
 config:
   chance: 0.1

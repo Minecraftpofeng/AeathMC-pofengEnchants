@@ -1,29 +1,26 @@
 #
-# 
-Prospector
- EcoEnchant
+# Prospector EcoEnchant
 #
-name: "
-Prospector
-"
-description: 
-Chance to reveal ores
+name: "Prospector"
+description: Chance to reveal ores
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
   - pickaxes
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  luck: 0.8
 
 config:
   chance: 0.1

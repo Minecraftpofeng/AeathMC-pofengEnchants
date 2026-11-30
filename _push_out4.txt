@@ -1,0 +1,1 @@
+fatal: unable to access 'https://github.com/Minecraftpofeng/AeathMC-pofengEnchants.git/': OpenSSL SSL_read: OpenSSL/3.5.7: error:0A000126:SSL routines::unexpected eof while reading, errno 10004

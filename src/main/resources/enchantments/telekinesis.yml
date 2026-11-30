@@ -17,3 +17,8 @@ general-config:
   grindstoneable: true
   conflicts: []
   maximum-level: 1
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  luck: 0.9
+  xp_bonus: 3.8

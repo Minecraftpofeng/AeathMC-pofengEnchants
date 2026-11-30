@@ -1,29 +1,28 @@
 #
-# 
-Cripple
- EcoEnchant
+# Cripple EcoEnchant
 #
-name: "
-Cripple
-"
-description: 
-Reduces your opponent's attack speed
+name: "Cripple"
+description: Reduces your opponent's attack speed
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
   - swords
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: 0.5
+  attack_speed: 2.6
+  movement_speed: 2.6
 
 config:
   chance: 0.1

@@ -1,29 +1,27 @@
 #
-# 
-Aura of Light
- EcoEnchant
+# Aura of Light EcoEnchant
 #
-name: "
-Aura of Light
-"
-description: 
-Light up your surroundings
+name: "Aura of Light"
+description: Light up your surroundings
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
   - armor
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-1
+  maximum-level: 1
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  armor: 0.5
+  luck: 0.8
 
 config:
   chance: 0.1

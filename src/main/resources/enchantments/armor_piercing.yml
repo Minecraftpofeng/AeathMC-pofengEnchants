@@ -18,5 +18,9 @@ general-config:
   conflicts: []
   maximum-level: 3
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  penetration: 5.2
+
 config:
   penetration: 0.15

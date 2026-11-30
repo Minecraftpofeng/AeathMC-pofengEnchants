@@ -1,0 +1,164 @@
+22:29:37.844197 http.c:1033             == Info: Could not find host github.com in the .netrc file; using defaults
+22:29:37.847191 http.c:1033             == Info:   Trying 127.0.0.1:8899...
+22:29:37.850184 http.c:1033             == Info: CONNECT: no ALPN negotiated
+22:29:37.850184 http.c:1033             == Info: Establishing HTTP proxy tunnel to github.com:443
+22:29:37.851179 http.c:980              => Send header, 0000000121 bytes (0x00000079)
+22:29:37.851179 http.c:992              => Send header: CONNECT github.com:443 HTTP/1.1
+22:29:37.851179 http.c:992              => Send header: Host: github.com:443
+22:29:37.851179 http.c:992              => Send header: User-Agent: git/2.55.0.windows.5
+22:29:37.851179 http.c:992              => Send header: Proxy-Connection: Keep-Alive
+22:29:37.851179 http.c:992              => Send header:
+22:29:37.947921 http.c:980              <= Recv header, 0000000037 bytes (0x00000025)
+22:29:37.947921 http.c:992              <= Recv header: HTTP/1.1 200 Connection Established
+22:29:37.947921 http.c:980              <= Recv header, 0000000002 bytes (0x00000002)
+22:29:37.947921 http.c:992              <= Recv header:
+22:29:37.947921 http.c:1033             == Info: CONNECT phase completed for HTTP proxy
+22:29:37.947921 http.c:1033             == Info: CONNECT tunnel established, response 200
+22:29:37.965874 http.c:1033             == Info: ALPN: curl offers h2,http/1.1
+22:29:37.969864 http.c:1033             == Info: TLSv1.3 (OUT), TLS handshake, Client hello (1):
+22:29:37.970863 http.c:1033             == Info: SSL Trust: peer verification disabled
+22:29:38.067604 http.c:1033             == Info: TLSv1.3 (IN), TLS handshake, Server hello (2):
+22:29:38.069602 http.c:1033             == Info: TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):
+22:29:38.070598 http.c:1033             == Info: TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+22:29:38.070598 http.c:1033             == Info: TLSv1.3 (IN), TLS handshake, Certificate (11):
+22:29:38.076582 http.c:1033             == Info: TLSv1.3 (IN), TLS handshake, CERT verify (15):
+22:29:38.078576 http.c:1033             == Info: TLSv1.3 (IN), TLS handshake, Finished (20):
+22:29:38.078576 http.c:1033             == Info: TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+22:29:38.078576 http.c:1033             == Info: TLSv1.3 (OUT), TLS handshake, Finished (20):
+22:29:38.079575 http.c:1033             == Info: SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256 / x25519 / id-ecPublicKey
+22:29:38.079575 http.c:1033             == Info: ALPN: server accepted h2
+22:29:38.079575 http.c:1033             == Info: Server certificate:
+22:29:38.079575 http.c:1033             == Info:   subject: CN=github.com
+22:29:38.079575 http.c:1033             == Info:   start date: Oct 30 00:00:00 2026 GMT
+22:29:38.079575 http.c:1033             == Info:   expire date: Jan 27 23:59:59 2027 GMT
+22:29:38.079575 http.c:1033             == Info:   issuer: C=GB; O=Sectigo Limited; CN=Sectigo Public Server Authentication CA DV E36
+22:29:38.079575 http.c:1033             == Info:   Certificate level 0: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA256
+22:29:38.079575 http.c:1033             == Info:   Certificate level 1: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA384
+22:29:38.079575 http.c:1033             == Info:   Certificate level 2: Public key type EC/secp384r1 (384/192 Bits/secBits), signed using ecdsa-with-SHA384
+22:29:38.079575 http.c:1033             == Info: OpenSSL verify result: 14
+22:29:38.079575 http.c:1033             == Info:  SSL certificate verification failed, continuing anyway!
+22:29:38.080573 http.c:1033             == Info: Established connection to 127.0.0.1 (127.0.0.1 port 8899) from 127.0.0.1 port 52249 
+22:29:38.080573 http.c:1033             == Info: using HTTP/2
+22:29:38.080573 http.c:1033             == Info: [HTTP/2] [1] OPENED stream for https://github.com/Minecraftpofeng/AeathMC-pofengEnchants.git/info/refs?service=git-upload-pack
+22:29:38.080573 http.c:1033             == Info: [HTTP/2] [1] [:method: GET]
+22:29:38.080573 http.c:1033             == Info: [HTTP/2] [1] [:scheme: https]
+22:29:38.080573 http.c:1033             == Info: [HTTP/2] [1] [:authority: github.com]
+22:29:38.080573 http.c:1033             == Info: [HTTP/2] [1] [:path: /Minecraftpofeng/AeathMC-pofengEnchants.git/info/refs?service=git-upload-pack]
+22:29:38.080573 http.c:1033             == Info: [HTTP/2] [1] [user-agent: git/2.55.0.windows.5]
+22:29:38.080573 http.c:1033             == Info: [HTTP/2] [1] [accept: */*]
+22:29:38.080573 http.c:1033             == Info: [HTTP/2] [1] [accept-encoding: deflate, gzip, br, zstd]
+22:29:38.080573 http.c:1033             == Info: [HTTP/2] [1] [pragma: no-cache]
+22:29:38.080573 http.c:1033             == Info: [HTTP/2] [1] [git-protocol: version=2]
+22:29:38.080573 http.c:980              => Send header, 0000000242 bytes (0x000000f2)
+22:29:38.080573 http.c:992              => Send header: GET /Minecraftpofeng/AeathMC-pofengEnchants.git/info/refs?service=git-upload-pack HTTP/2
+22:29:38.080573 http.c:992              => Send header: Host: github.com
+22:29:38.080573 http.c:992              => Send header: User-Agent: git/2.55.0.windows.5
+22:29:38.080573 http.c:992              => Send header: Accept: */*
+22:29:38.080573 http.c:992              => Send header: Accept-Encoding: deflate, gzip, br, zstd
+22:29:38.080573 http.c:992              => Send header: Pragma: no-cache
+22:29:38.080573 http.c:992              => Send header: Git-Protocol: version=2
+22:29:38.080573 http.c:992              => Send header:
+22:29:38.080573 http.c:1033             == Info: Request completely sent off
+22:29:38.175319 http.c:1033             == Info: TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+22:29:38.175319 http.c:1033             == Info: TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+22:29:38.522396 http.c:980              <= Recv header, 0000000013 bytes (0x0000000d)
+22:29:38.522396 http.c:992              <= Recv header: HTTP/2 200
+22:29:38.522396 http.c:980              <= Recv header, 0000000026 bytes (0x0000001a)
+22:29:38.522396 http.c:992              <= Recv header: server: GitHub-Babel/3.0
+22:29:38.522396 http.c:980              <= Recv header, 0000000059 bytes (0x0000003b)
+22:29:38.522396 http.c:992              <= Recv header: content-type: application/x-git-upload-pack-advertisement
+22:29:38.522396 http.c:980              <= Recv header, 0000000054 bytes (0x00000036)
+22:29:38.522396 http.c:992              <= Recv header: content-security-policy: default-src 'none'; sandbox
+22:29:38.522396 http.c:980              <= Recv header, 0000000040 bytes (0x00000028)
+22:29:38.522396 http.c:992              <= Recv header: expires: Fri, 01 Jan 1980 00:00:00 GMT
+22:29:38.522396 http.c:980              <= Recv header, 0000000018 bytes (0x00000012)
+22:29:38.522396 http.c:992              <= Recv header: pragma: no-cache
+22:29:38.522396 http.c:980              <= Recv header, 0000000053 bytes (0x00000035)
+22:29:38.522396 http.c:992              <= Recv header: cache-control: no-cache, max-age=0, must-revalidate
+22:29:38.522396 http.c:980              <= Recv header, 0000000023 bytes (0x00000017)
+22:29:38.522396 http.c:992              <= Recv header: vary: Accept-Encoding
+22:29:38.522396 http.c:980              <= Recv header, 0000000045 bytes (0x0000002d)
+22:29:38.522396 http.c:992              <= Recv header: strict-transport-security: max-age=31536000
+22:29:38.522396 http.c:980              <= Recv header, 0000000037 bytes (0x00000025)
+22:29:38.522396 http.c:992              <= Recv header: date: Sun, 22 Nov 2026 14:29:38 GMT
+22:29:38.522396 http.c:980              <= Recv header, 0000000023 bytes (0x00000017)
+22:29:38.522396 http.c:992              <= Recv header: x-frame-options: DENY
+22:29:38.522396 http.c:980              <= Recv header, 0000000058 bytes (0x0000003a)
+22:29:38.522396 http.c:992              <= Recv header: x-github-request-id: CC1A:D9811:353F89C:503E40C:6B02FC52
+22:29:38.522396 http.c:980              <= Recv header, 0000000037 bytes (0x00000025)
+22:29:38.522396 http.c:992              <= Recv header: x-github-edge-region: southeastasia
+22:29:38.522396 http.c:980              <= Recv header, 0000000002 bytes (0x00000002)
+22:29:38.522396 http.c:992              <= Recv header:
+22:29:38.523394 http.c:1033             == Info: Connection #0 to host github.com:443 left intact
+22:29:38.524392 http.c:1033             == Info: Could not find host github.com in the .netrc file; using defaults
+22:29:38.525392 http.c:1033             == Info: Reusing existing https: connection with proxy 127.0.0.1
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] OPENED stream for https://github.com/Minecraftpofeng/AeathMC-pofengEnchants.git/git-upload-pack
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] [:method: POST]
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] [:scheme: https]
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] [:authority: github.com]
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] [:path: /Minecraftpofeng/AeathMC-pofengEnchants.git/git-upload-pack]
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] [user-agent: git/2.55.0.windows.5]
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] [accept-encoding: deflate, gzip, br, zstd]
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] [content-type: application/x-git-upload-pack-request]
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] [accept: application/x-git-upload-pack-result]
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] [git-protocol: version=2]
+22:29:38.525392 http.c:1033             == Info: [HTTP/2] [3] [content-length: 120]
+22:29:38.525392 http.c:980              => Send header, 0000000314 bytes (0x0000013a)
+22:29:38.525392 http.c:992              => Send header: POST /Minecraftpofeng/AeathMC-pofengEnchants.git/git-upload-pack HTTP/2
+22:29:38.525392 http.c:992              => Send header: Host: github.com
+22:29:38.525392 http.c:992              => Send header: User-Agent: git/2.55.0.windows.5
+22:29:38.525392 http.c:992              => Send header: Accept-Encoding: deflate, gzip, br, zstd
+22:29:38.525392 http.c:992              => Send header: Content-Type: application/x-git-upload-pack-request
+22:29:38.525392 http.c:992              => Send header: Accept: application/x-git-upload-pack-result
+22:29:38.525392 http.c:992              => Send header: Git-Protocol: version=2
+22:29:38.525392 http.c:992              => Send header: Content-Length: 120
+22:29:38.525392 http.c:992              => Send header:
+22:29:38.525392 http.c:1033             == Info: upload completely sent off: 120 bytes
+22:29:39.039026 http.c:980              <= Recv header, 0000000013 bytes (0x0000000d)
+22:29:39.039026 http.c:992              <= Recv header: HTTP/2 200
+22:29:39.039026 http.c:980              <= Recv header, 0000000026 bytes (0x0000001a)
+22:29:39.039026 http.c:992              <= Recv header: server: GitHub-Babel/3.0
+22:29:39.039026 http.c:980              <= Recv header, 0000000052 bytes (0x00000034)
+22:29:39.039026 http.c:992              <= Recv header: content-type: application/x-git-upload-pack-result
+22:29:39.039026 http.c:980              <= Recv header, 0000000054 bytes (0x00000036)
+22:29:39.039026 http.c:992              <= Recv header: content-security-policy: default-src 'none'; sandbox
+22:29:39.039026 http.c:980              <= Recv header, 0000000040 bytes (0x00000028)
+22:29:39.039026 http.c:992              <= Recv header: expires: Fri, 01 Jan 1980 00:00:00 GMT
+22:29:39.039026 http.c:980              <= Recv header, 0000000018 bytes (0x00000012)
+22:29:39.039026 http.c:992              <= Recv header: pragma: no-cache
+22:29:39.039026 http.c:980              <= Recv header, 0000000053 bytes (0x00000035)
+22:29:39.039026 http.c:992              <= Recv header: cache-control: no-cache, max-age=0, must-revalidate
+22:29:39.039026 http.c:980              <= Recv header, 0000000023 bytes (0x00000017)
+22:29:39.039026 http.c:992              <= Recv header: vary: Accept-Encoding
+22:29:39.039026 http.c:980              <= Recv header, 0000000045 bytes (0x0000002d)
+22:29:39.039026 http.c:992              <= Recv header: strict-transport-security: max-age=31536000
+22:29:39.039026 http.c:980              <= Recv header, 0000000037 bytes (0x00000025)
+22:29:39.039026 http.c:992              <= Recv header: date: Sun, 22 Nov 2026 14:29:38 GMT
+22:29:39.039026 http.c:980              <= Recv header, 0000000023 bytes (0x00000017)
+22:29:39.039026 http.c:992              <= Recv header: x-frame-options: DENY
+22:29:39.039026 http.c:980              <= Recv header, 0000000058 bytes (0x0000003a)
+22:29:39.039026 http.c:992              <= Recv header: x-github-request-id: CC1A:D9811:353F925:503E4DB:6B02FC52
+22:29:39.039026 http.c:980              <= Recv header, 0000000037 bytes (0x00000025)
+22:29:39.039026 http.c:992              <= Recv header: x-github-edge-region: southeastasia
+22:29:39.039026 http.c:980              <= Recv header, 0000000002 bytes (0x00000002)
+22:29:39.039026 http.c:992              <= Recv header:
+22:29:39.039026 http.c:1033             == Info: Connection #0 to host github.com:443 left intact
+bd9168e3bd42716e6ad0a7ce564d6e6aa98686bc	HEAD
+bd9168e3bd42716e6ad0a7ce564d6e6aa98686bc	refs/heads/main
+49882a6c5f0e9f3c4bf70b76160a63bfab91a691	refs/tags/r-v1.4.4
+e5fd043d09fe5a3a9f754ceab46294e862cc0156	refs/tags/r-v1.4.7.0
+d91852244232df8616f56fcf9249227aeb98952e	refs/tags/v-1.4.5
+c1920015c5f292a46449f68d2bacb6b2448376e1	refs/tags/v-1.4.6
+c0e505b4b85d746c53efc10d632691cfc7e676a9	refs/tags/v1.4.3
+84ffdac24ca0921eff389fbe4f7c59cf50f161cd	refs/tags/v1.4.6.1
+0128c42d0f9a34862d930f73f0b1ca1e66a4655b	refs/tags/v1.4.6.2
+ccbf54cc7a54785b3b5b2b45214186f26af61cf8	refs/tags/v1.4.6.3
+997802c31b3606da5eb66073cb931e8f7e7ee224	refs/tags/v1.4.6.4
+72cdc28c68fb0780a104db762af6cfa1cef5e0ce	refs/tags/v1.4.6.5
+a22132a7cce35f17421d5212e4b2ffcfe4c3dfd3	refs/tags/v1.4.6.6
+3255b7a2ded1950452e5b361cbd56da6ed9eb969	refs/tags/v1.4.6.7
+34cf9ee1c07906a51ae57a0970bb2aa8e297c3c0	refs/tags/v1.4.6.8
+11b40994d9aad34f11a95bfa68453a62f14a08cb	refs/tags/v1.4.6.9
+782f85ce6428e455a57a1bb18cf44999c7cce804	refs/tags/v1.4.7.0
+3cdccc576dfa00e5af6c4dbf84711cfc0e60bd0b	refs/tags/v1.4.8.0
+18738ba11d8298ad83a4221d4bbf662bb8dc8552	refs/tags/v1.4.8.1

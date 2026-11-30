@@ -1,29 +1,26 @@
 #
-# 
-Aqua Step
- EcoEnchant
+# Aqua Step EcoEnchant
 #
-name: "
-Aqua Step
-"
-description: 
-Walk on water with a frozen path
+name: "Aqua Step"
+description: Walk on water with a frozen path
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
   - boots
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  movement_speed: 2.6
 
 config:
   chance: 0.1

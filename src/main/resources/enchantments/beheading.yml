@@ -19,5 +19,9 @@ general-config:
   conflicts: []
   maximum-level: 3
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: 0.5
+
 config:
   chance: 0.1

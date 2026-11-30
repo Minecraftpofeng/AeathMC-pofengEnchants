@@ -1,29 +1,27 @@
 #
-# 
-Venomous
- EcoEnchant
+# Venomous EcoEnchant
 #
-name: "
-Venomous
-"
-description: 
-Chance to apply strong poison
+name: "Venomous"
+description: Chance to apply strong poison
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-uncommon
+  rarity: uncommon
 
 general-config:
   targets:
   - swords
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: 0.4
+  penetration: 1.7
 
 config:
   chance: 0.1

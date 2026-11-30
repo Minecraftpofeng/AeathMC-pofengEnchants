@@ -18,5 +18,11 @@ general-config:
   conflicts: []
   maximum-level: 5
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: 0.5
+  lifesteal: 1.0
+  max_health: 0.8
+
 config:
   multiplier: 0.3

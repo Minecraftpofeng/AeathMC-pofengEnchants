@@ -1,29 +1,28 @@
 #
-# 
-Blood Arrow
- EcoEnchant
+# Blood Arrow EcoEnchant
 #
-name: "
-Blood Arrow
-"
-description: 
-Arrows heal you on hit
+name: "Blood Arrow"
+description: Arrows heal you on hit
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
   - ranged
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  crit_chance: 1.3
+  penetration: 2.0
+  lifesteal: 1.0
 
 config:
   chance: 0.1

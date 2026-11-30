@@ -18,6 +18,11 @@ general-config:
   conflicts: []
   maximum-level: 3
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  crit_damage: 24.0
+  crit_chance: 1.6
+
 config:
   chance: 0.02
   damage-multiplier: 3

@@ -1,29 +1,28 @@
 #
-# 
-Explosive Tip
- EcoEnchant
+# Explosive Tip EcoEnchant
 #
-name: "
-Explosive Tip
-"
-description: 
-Arrows explode on impact
+name: "Explosive Tip"
+description: Arrows explode on impact
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-epic
+  rarity: epic
 
 general-config:
   targets:
   - ranged
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-2
+  maximum-level: 2
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  crit_chance: 1.5
+  penetration: 2.2
+  crit_damage: 6.0
 
 config:
   chance: 0.1

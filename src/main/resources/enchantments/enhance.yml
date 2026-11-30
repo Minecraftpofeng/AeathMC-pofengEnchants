@@ -18,6 +18,24 @@ general-config:
   conflicts: []
   maximum-level: 3
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: 0.2
+  attack_speed: 1.5
+  crit_chance: 0.4
+  crit_damage: 1.5
+  lifesteal: 0.3
+  armor: 0.2
+  armor_toughness: 0.2
+  max_health: 0.4
+  movement_speed: 1.5
+  dodge: 0.3
+  penetration: 0.8
+  xp_bonus: 3.0
+  regen: 0.2
+  luck: 0.4
+  knockback_resistance: 0.8
+
 config:
   chance: 1.0
   duration: 0

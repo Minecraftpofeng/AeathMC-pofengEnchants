@@ -21,4 +21,9 @@ general-config:
   conflicts: []
   maximum-level: 3
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  luck: 0.7
+  xp_bonus: 2.8
+
 config: {}

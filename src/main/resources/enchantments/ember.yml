@@ -18,6 +18,12 @@ general-config:
   conflicts: []
   maximum-level: 5
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  crit_chance: 1.3
+  penetration: 2.0
+  crit_damage: 5.2
+
 config:
   chance: 0.3
   duration: 80

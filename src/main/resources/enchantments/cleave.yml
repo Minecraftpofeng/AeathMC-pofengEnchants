@@ -1,21 +1,15 @@
 #
-# 
-Cleave
- EcoEnchant
+# Cleave EcoEnchant
 #
-name: "
-Cleave
-"
-description: 
-Deal splash damage to nearby enemies
+name: "Cleave"
+description: Deal splash damage to nearby enemies
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
@@ -23,8 +17,11 @@ general-config:
   - axes
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-5
+  maximum-level: 5
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: 0.5
 
 config:
   chance: 0.1

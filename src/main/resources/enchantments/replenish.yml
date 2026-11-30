@@ -21,6 +21,12 @@ general-config:
   conflicts: []
   maximum-level: 1
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: 0.4
+  luck: 0.7
+  xp_bonus: 2.8
+
 config:
   chance: 1.0
   duration: 0

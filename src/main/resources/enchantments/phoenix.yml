@@ -21,5 +21,11 @@ general-config:
   conflicts: []
   maximum-level: 1
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  movement_speed: 4.0
+  max_health: 1.2
+  regen: 0.6
+
 config:
   chance: 0.4

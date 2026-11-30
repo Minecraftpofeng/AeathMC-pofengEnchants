@@ -369,6 +369,9 @@ public final class EnchantManager {
             applyRequiredRemovals(item, key);
         }
         item.editMeta(meta -> meta.addEnchant(enchantment, level, true));
+        if (plugin.attributes() != null) {
+            plugin.attributes().refresh(item);
+        }
         if (showDescriptions()) {
             appendDescription(item, key, level);
         }
@@ -420,6 +423,9 @@ public final class EnchantManager {
     public ItemStack bookOf(Enchantment enchantment, int level) {
         ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
         book.editMeta(EnchantmentStorageMeta.class, meta -> meta.addStoredEnchant(enchantment, level, true));
+        if (plugin.attributes() != null) {
+            plugin.attributes().decorateBook(book, enchantment.getKey().getKey());
+        }
         return book;
     }
 
@@ -537,6 +543,9 @@ public final class EnchantManager {
             pdc.set(new NamespacedKey(plugin, "scroll_key"), PersistentDataType.STRING, e.getKey().getKey());
             pdc.set(new NamespacedKey(plugin, "scroll_level"), PersistentDataType.INTEGER, level);
         });
+        if (plugin.attributes() != null) {
+            plugin.attributes().decorateBook(s, e.getKey().getKey());
+        }
         return s;
     }
 
@@ -579,6 +588,9 @@ public final class EnchantManager {
             }
             toRemove.keySet().forEach(meta::removeEnchant);
         });
+        if (plugin.attributes() != null) {
+            plugin.attributes().refresh(clone);
+        }
         return clone;
     }
 
@@ -1334,6 +1346,11 @@ public final class EnchantManager {
     /** 已加载的附魔配置 key 集合 */
     public Set<String> configuredKeys() {
         return enchantConfigs.keySet();
+    }
+
+    /** 全部附魔配置（属性系统加载 attributes 段用） */
+    public Map<String, YamlConfiguration> allEnchantConfigs() {
+        return enchantConfigs;
     }
 
     // ---------- 配置层（type / levels / requirements / required / disabled-in-worlds） ----------

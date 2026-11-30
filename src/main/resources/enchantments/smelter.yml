@@ -1,29 +1,28 @@
 #
-# 
-Smelter
- EcoEnchant
+# Smelter EcoEnchant
 #
-name: "
-Smelter
-"
-description: 
-Automatically smelt mined blocks
+name: "Smelter"
+description: Automatically smelt mined blocks
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
   - tools
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-1
+  maximum-level: 1
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  luck: 0.8
+  attack_damage: 0.5
+  crit_damage: 5.2
 
 config:
   chance: 0.1

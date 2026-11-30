@@ -1,29 +1,27 @@
 #
-# 
-Arrow Volley
- EcoEnchant
+# Arrow Volley EcoEnchant
 #
-name: "
-Arrow Volley
-"
-description: 
-Shoot extra arrows
+name: "Arrow Volley"
+description: Shoot extra arrows
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-epic
+  rarity: epic
 
 general-config:
   targets:
   - ranged
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  crit_chance: 1.5
+  penetration: 2.2
 
 config:
   chance: 0.1

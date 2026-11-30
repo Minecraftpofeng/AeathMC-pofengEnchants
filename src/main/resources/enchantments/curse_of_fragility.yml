@@ -18,5 +18,10 @@ general-config:
   conflicts: []
   maximum-level: 1
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  armor: -1.2
+  armor_toughness: -0.6
+
 config:
   curse: true

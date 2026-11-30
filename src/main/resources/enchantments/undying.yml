@@ -1,29 +1,28 @@
 #
-# 
-Undying
- EcoEnchant
+# Undying EcoEnchant
 #
-name: "
-Undying
-"
-description: 
-Chance to survive a fatal blow
+name: "Undying"
+description: Chance to survive a fatal blow
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-mythic
+  rarity: mythic
 
 general-config:
   targets:
   - armor
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-1
+  maximum-level: 1
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  armor: 0.8
+  max_health: 1.2
+  regen: 0.6
 
 config:
   chance: 0.1

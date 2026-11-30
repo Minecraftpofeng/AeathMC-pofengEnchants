@@ -21,5 +21,11 @@ general-config:
   conflicts: []
   maximum-level: 4
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  movement_speed: 2.2
+  armor: 0.4
+  armor_toughness: 0.2
+
 config:
   reduction: 0.2

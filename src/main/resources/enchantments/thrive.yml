@@ -18,5 +18,9 @@ general-config:
   conflicts: []
   maximum-level: 2
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  max_health: 2.1
+
 config:
   health-per-level: 2

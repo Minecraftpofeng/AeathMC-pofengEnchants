@@ -1,29 +1,27 @@
 #
-# 
-Pierce Shot
- EcoEnchant
+# Pierce Shot EcoEnchant
 #
-name: "
-Pierce Shot
-"
-description: 
-Arrows pierce through enemies
+name: "Pierce Shot"
+description: Arrows pierce through enemies
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
   - ranged
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  crit_chance: 1.3
+  penetration: 2.0
 
 config:
   chance: 0.1

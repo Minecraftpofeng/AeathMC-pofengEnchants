@@ -18,6 +18,11 @@ general-config:
   conflicts: []
   maximum-level: 3
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  armor: 1.8
+  max_health: 1.2
+
 config:
   chance: 1.0
   duration: 0

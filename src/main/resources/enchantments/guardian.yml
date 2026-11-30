@@ -1,21 +1,15 @@
 #
-# 
-Guardian
- EcoEnchant
+# Guardian EcoEnchant
 #
-name: "
-Guardian
-"
-description: 
-Reduces damage taken while blocking
+name: "Guardian"
+description: Reduces damage taken while blocking
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
@@ -23,8 +17,13 @@ general-config:
   - axes
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: 0.5
+  armor: 0.5
+  armor_toughness: 0.3
 
 config:
   chance: 0.1

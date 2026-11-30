@@ -18,6 +18,12 @@ general-config:
   conflicts: []
   maximum-level: 3
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  armor: 0.4
+  attack_damage: 0.4
+  penetration: 1.7
+
 config:
   chance: 1.0
   duration: 0

@@ -1,29 +1,26 @@
 #
-# 
-Feather Fall
- EcoEnchant
+# Feather Fall EcoEnchant
 #
-name: "
-Feather Fall
-"
-description: 
-Negate fall damage
+name: "Feather Fall"
+description: Negate fall damage
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-common
+  rarity: common
 
 general-config:
   targets:
   - boots
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  movement_speed: 2.0
 
 config:
   chance: 0.1

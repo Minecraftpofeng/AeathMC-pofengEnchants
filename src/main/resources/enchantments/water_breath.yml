@@ -1,29 +1,26 @@
 #
-# 
-Water Breath
- EcoEnchant
+# Water Breath EcoEnchant
 #
-name: "
-Water Breath
-"
-description: 
-Breathe underwater
+name: "Water Breath"
+description: Breathe underwater
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-common
+  rarity: common
 
 general-config:
   targets:
   - helmets
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-2
+  maximum-level: 2
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  max_health: 0.6
 
 config:
   chance: 0.1

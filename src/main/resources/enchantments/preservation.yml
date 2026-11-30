@@ -18,5 +18,10 @@ general-config:
   conflicts: []
   maximum-level: 4
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  armor: 3.6
+  armor_toughness: 1.6
+
 config:
   multiplier: 0.15

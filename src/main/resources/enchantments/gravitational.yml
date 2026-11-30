@@ -1,29 +1,28 @@
 #
-# 
-Gravitational
- EcoEnchant
+# Gravitational EcoEnchant
 #
-name: "
-Gravitational
-"
-description: 
-Arrows pull enemies toward you
+name: "Gravitational"
+description: Arrows pull enemies toward you
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-epic
+  rarity: epic
 
 general-config:
   targets:
   - ranged
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  crit_chance: 1.5
+  penetration: 2.2
+  armor: 0.6
 
 config:
   chance: 0.1

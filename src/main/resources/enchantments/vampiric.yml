@@ -1,29 +1,26 @@
 #
-# 
-Vampiric
- EcoEnchant
+# Vampiric EcoEnchant
 #
-name: "
-Vampiric
-"
-description: 
-Greatly heals a portion of damage dealt
+name: "Vampiric"
+description: Greatly heals a portion of damage dealt
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-epic
+  rarity: epic
 
 general-config:
   targets:
   - swords
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-5
+  maximum-level: 5
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  lifesteal: 3.3
 
 config:
   chance: 0.1

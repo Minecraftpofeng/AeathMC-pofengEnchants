@@ -136,6 +136,19 @@ grindstone:
 # 是否显示自定义附魔的描述（写在物品 lore 上）
 show-descriptions: true
 
+# ================= v1.4.9.0 属性系统 =================
+# 每个附魔 yml 的 attributes 段写「每级」加成，落到物品后汇总，再作用到穿戴者
+attributes:
+  enabled: true
+  # 是否在物品与附魔书 lore 上显示属性行
+  show-lore: true
+  # 暴击基础倍率：1.5 表示没有暴击伤害加成时暴击打 1.5 倍
+  crit-base-multiplier: 1.5
+  # 护甲穿透折算系数：10% 穿透额外造成基础伤害的 10%×0.5
+  penetration-factor: 0.5
+  # 生命回复结算间隔（秒）
+  regen-interval-seconds: 5
+
 # 消息语言文件（en.yml 或自定义）
 language: en.yml
 

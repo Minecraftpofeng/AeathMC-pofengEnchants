@@ -19,6 +19,12 @@ general-config:
   conflicts: []
   maximum-level: 1
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  crit_chance: 2.0
+  penetration: 3.0
+  lifesteal: 1.6
+
 config:
   chance: 0.05
   duration: 0

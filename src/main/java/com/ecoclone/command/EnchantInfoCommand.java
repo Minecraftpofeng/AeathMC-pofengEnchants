@@ -107,6 +107,11 @@ public final class EnchantInfoCommand implements CommandExecutor {
             sender.sendMessage(manager.color("&7拖拽价格 Drag price: &f"
                     + EnchantManager.num(dragPrice) + " &8(Lv1)"));
         }
+        if (plugin.attributes() != null) {
+            for (String line : plugin.attributes().linesOf(key, manager)) {
+                sender.sendMessage(line);
+            }
+        }
         return true;
     }
 }

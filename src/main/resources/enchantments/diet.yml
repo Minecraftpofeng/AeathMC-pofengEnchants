@@ -18,6 +18,11 @@ general-config:
   conflicts: []
   maximum-level: 6
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  max_health: 0.8
+  regen: 0.4
+
 config:
   chance: 0.12
   duration: 0

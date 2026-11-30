@@ -1,29 +1,26 @@
 #
-# 
-Lucky Mining
- EcoEnchant
+# Lucky Mining EcoEnchant
 #
-name: "
-Lucky Mining
-"
-description: 
-Chance of double drops
+name: "Lucky Mining"
+description: Chance of double drops
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-uncommon
+  rarity: uncommon
 
 general-config:
   targets:
   - tools
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-5
+  maximum-level: 5
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  luck: 2.8
 
 config:
   chance: 0.1

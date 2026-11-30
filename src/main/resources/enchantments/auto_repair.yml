@@ -1,29 +1,26 @@
 #
-# 
-Auto Repair
- EcoEnchant
+# Auto Repair EcoEnchant
 #
-name: "
-Auto Repair
-"
-description: 
-Slowly repairs the tool
+name: "Auto Repair"
+description: Slowly repairs the tool
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-mythic
+  rarity: mythic
 
 general-config:
   targets:
   - tools
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  luck: 1.2
 
 config:
   chance: 0.1

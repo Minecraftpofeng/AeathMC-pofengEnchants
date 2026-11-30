@@ -1,29 +1,28 @@
 #
-# 
-Rocket Boots
- EcoEnchant
+# Rocket Boots EcoEnchant
 #
-name: "
-Rocket Boots
-"
-description: 
-Boost forward when sprinting
+name: "Rocket Boots"
+description: Boost forward when sprinting
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-epic
+  rarity: epic
 
 general-config:
   targets:
   - boots
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  movement_speed: 3.0
+  armor: 0.6
+  armor_toughness: 0.3
 
 config:
   chance: 0.1

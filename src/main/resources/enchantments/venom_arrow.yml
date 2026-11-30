@@ -1,29 +1,27 @@
 #
-# 
-Venom Arrow
- EcoEnchant
+# Venom Arrow EcoEnchant
 #
-name: "
-Venom Arrow
-"
-description: 
-Arrows poison enemies
+name: "Venom Arrow"
+description: Arrows poison enemies
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-uncommon
+  rarity: uncommon
 
 general-config:
   targets:
   - ranged
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  crit_chance: 1.1
+  penetration: 1.7
 
 config:
   chance: 0.1

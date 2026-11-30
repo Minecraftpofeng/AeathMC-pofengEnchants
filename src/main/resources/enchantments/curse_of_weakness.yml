@@ -33,5 +33,9 @@ general-config:
   conflicts: []
   maximum-level: 3
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: -1.2
+
 config:
   reduction: 0.1

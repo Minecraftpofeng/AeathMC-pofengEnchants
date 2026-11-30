@@ -1,29 +1,27 @@
 #
-# 
-Night Eye
- EcoEnchant
+# Night Eye EcoEnchant
 #
-name: "
-Night Eye
-"
-description: 
-Grants night vision while worn
+name: "Night Eye"
+description: Grants night vision while worn
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-uncommon
+  rarity: uncommon
 
 general-config:
   targets:
   - helmets
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-1
+  maximum-level: 1
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  max_health: 0.7
+  luck: 0.7
 
 config:
   chance: 0.1

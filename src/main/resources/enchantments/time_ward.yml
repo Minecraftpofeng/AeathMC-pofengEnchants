@@ -18,6 +18,12 @@ general-config:
   conflicts: []
   maximum-level: 1
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  luck: 1.2
+  xp_bonus: 5.0
+  armor: 0.8
+
 config:
   chance: 1.0
   duration: 0

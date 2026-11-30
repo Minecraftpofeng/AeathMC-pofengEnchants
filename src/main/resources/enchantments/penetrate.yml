@@ -1,29 +1,26 @@
 #
-# 
-Penetrate
- EcoEnchant
+# Penetrate EcoEnchant
 #
-name: "
-Penetrate
-"
-description: 
-Arrows ignore enemy armor
+name: "Penetrate"
+description: Arrows ignore enemy armor
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
   - ranged
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  penetration: 3.9
 
 config:
   chance: 0.1

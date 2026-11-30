@@ -1,29 +1,26 @@
 #
-# 
-Dual Strike
- EcoEnchant
+# Dual Strike EcoEnchant
 #
-name: "
-Dual Strike
-"
-description: 
-Chance to strike a second time
+name: "Dual Strike"
+description: Chance to strike a second time
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
   - swords
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-5
+  maximum-level: 5
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: 0.5
 
 config:
   chance: 0.1

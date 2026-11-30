@@ -1,29 +1,27 @@
 #
-# 
-Frost Aura
- EcoEnchant
+# Frost Aura EcoEnchant
 #
-name: "
-Frost Aura
-"
-description: 
-Chance to freeze your opponent
+name: "Frost Aura"
+description: Chance to freeze your opponent
 enabled: true
 
 obtaining:
   table: true
   villager: true
   loot: true
-  rarity: 
-rare
+  rarity: rare
 
 general-config:
   targets:
   - swords
   grindstoneable: true
   conflicts: []
-  maximum-level: 
-3
+  maximum-level: 3
+
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_damage: 0.5
+  penetration: 2.0
 
 config:
   chance: 0.1

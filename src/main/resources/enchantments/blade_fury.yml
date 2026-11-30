@@ -18,6 +18,10 @@ general-config:
   conflicts: []
   maximum-level: 4
 
+# 属性加成（每级），v1.4.9.0 属性系统
+attributes:
+  attack_speed: 7.8
+
 config:
   chance: 1.0
   duration: 0

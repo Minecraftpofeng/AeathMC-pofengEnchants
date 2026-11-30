@@ -4,6 +4,7 @@ import com.ecoclone.command.EcoEnchantsCommand;
 import com.ecoclone.command.EnchantInfoCommand;
 import com.ecoclone.listener.AdvancedEnchantListener;
 import com.ecoclone.listener.ArmorListener;
+import com.ecoclone.listener.AttributeListener;
 import com.ecoclone.listener.AdminSwordListener;
 import com.ecoclone.listener.ArtifactListener;
 import com.ecoclone.listener.CombatListener;
@@ -43,6 +44,7 @@ public final class EcoClonePlugin extends JavaPlugin {
 
     private EnchantManager manager;
     private EnchantConditions enchantConditions;
+    private AttributeManager attributes;
     private AdvancedEnchantListener advancedListener;
     private GuiListener guiListener;
     private ArtifactListener artifactListener;
@@ -90,6 +92,8 @@ public final class EcoClonePlugin extends JavaPlugin {
             getLogger().info("正在启用 AeathMC-pofengEnchants...");
             manager = new EnchantManager(this);
             manager.load();
+            attributes = new AttributeManager(this);
+            attributes.load(manager.rawConfig());
             enchantConditions = new EnchantConditions(this);
             EnchantGate.bind(enchantConditions);
             EnchantGate.bindManager(manager);
@@ -116,6 +120,7 @@ public final class EcoClonePlugin extends JavaPlugin {
             registerCommand("enchantinfo", new EnchantInfoCommand(this, manager));
             hookSoftDependencies();
 
+            getServer().getPluginManager().registerEvents(new AttributeListener(this, manager), this);
             getServer().getPluginManager().registerEvents(new CombatListener(this, manager), this);
             getServer().getPluginManager().registerEvents(new ProjectileListener(this, manager), this);
             getServer().getPluginManager().registerEvents(new MiningListener(this, manager), this);
@@ -153,6 +158,7 @@ public final class EcoClonePlugin extends JavaPlugin {
             gemListener = new GemListener(this);
             getServer().getPluginManager().registerEvents(gemListener, this);
             gemListener.startTick();
+            attributes.start();
         } catch (Throwable t) {
             getLogger().severe("AeathMC-pofengEnchants 启用失败，原因如下:");
             t.printStackTrace();
@@ -161,6 +167,9 @@ public final class EcoClonePlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (attributes != null) {
+            attributes.stop();
+        }
         UtilityListener.clearAll(Bukkit.getServer());
     }
 
@@ -381,6 +390,10 @@ public final class EcoClonePlugin extends JavaPlugin {
         return manager;
     }
 
+    public AttributeManager attributes() {
+        return attributes;
+    }
+
     /** 自定义条件 + 触发器 */
     public EnchantConditions conditions() {
         return enchantConditions;
@@ -388,6 +401,12 @@ public final class EcoClonePlugin extends JavaPlugin {
 
     public void reload() {
         manager.load();
+        if (attributes != null) {
+            attributes.load(manager.rawConfig());
+            for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) {
+                attributes.apply(p);
+            }
+        }
         if (enchantConditions != null) {
             enchantConditions.reload();
         }
