@@ -251,6 +251,11 @@ book:
   # 书的标题与作者，支持 & 颜色符
   title: "&0以太之境 · 指南"
   author: "&8Aether Studio"
+  # 物品栏里显示的书名：16 进制渐变，从 color-from 渐变到 color-to（#RRGGBB）
+  # 打开书后顶部的原版标题只能用 & 传统颜色，这里不影响那一行
+  display-name: "以太之境 · 指南"
+  color-from: "#7A5CFF"
+  color-to: "#FFD166"
   # 章节开关：1 出现在书里和菜单里，0 隐藏
   page-version: 1   # I 插件版本（读 GitHub 最新 release，与 OP / 控制台 /aeath update 一致）
   page-content: 1   # II 插件内容与介绍

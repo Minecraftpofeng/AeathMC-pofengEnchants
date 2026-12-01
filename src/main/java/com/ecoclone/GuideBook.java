@@ -55,6 +55,10 @@ public final class GuideBook implements Listener {
     private boolean pageCredits = true;
     private String title = "以太之境 · 指南";
     private String author = "Aether Studio";
+    /** 物品栏里显示的 16 进制渐变书名；书内顶部标题受原版限制只能用传统色 */
+    private String displayName = "以太之境 · 指南";
+    private String colorFrom = "#7A5CFF";
+    private String colorTo = "#FFD166";
 
     private String latestTag;
     private String latestUrl;
@@ -84,6 +88,9 @@ public final class GuideBook implements Listener {
             pageCredits = flag(root, "page-credits", true);
             title = root.getString("title", title);
             author = root.getString("author", author);
+            displayName = root.getString("display-name", displayName);
+            colorFrom = root.getString("color-from", colorFrom);
+            colorTo = root.getString("color-to", colorTo);
         }
         String[] rel = plugin.releaseCacheOrNull();
         if (rel != null) {
@@ -138,6 +145,7 @@ public final class GuideBook implements Listener {
         }
         meta.setTitle(color(title));
         meta.setAuthor(color(author));
+        meta.displayName(gradient(displayName, colorFrom, colorTo));
         meta.addPage(String.join("\n", List.of(
                 "§8§m··············",
                 "§0§l以太之境",
@@ -187,6 +195,45 @@ public final class GuideBook implements Listener {
         return plugin.manager().color(s);
     }
 
+    /** 逐字插值出 16 进制渐变（#RRGGBB → #RRGGBB） */
+    private net.kyori.adventure.text.Component gradient(String text, String fromHex, String toHex) {
+        int[] a = rgb(fromHex, 0x7A5CFF);
+        int[] b = rgb(toHex, 0xFFD166);
+        int n = text.length();
+        net.kyori.adventure.text.Component out = net.kyori.adventure.text.Component.text("");
+        for (int i = 0; i < n; i++) {
+            double t = n <= 1 ? 0.0 : (double) i / (n - 1);
+            int r = (int) Math.round(a[0] + (b[0] - a[0]) * t);
+            int g = (int) Math.round(a[1] + (b[1] - a[1]) * t);
+            int blue = (int) Math.round(a[2] + (b[2] - a[2]) * t);
+            out = out.append(net.kyori.adventure.text.Component
+                    .text(String.valueOf(text.charAt(i)))
+                    .color(net.kyori.adventure.text.format.TextColor.color(r, g, blue)));
+        }
+        return out;
+    }
+
+    private int[] rgb(String hex, int def) {
+        if (hex != null) {
+            String h = hex.trim();
+            if (h.startsWith("#")) {
+                h = h.substring(1);
+            }
+            if (h.length() == 3) {
+                h = "" + h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+            }
+            if (h.length() == 6) {
+                try {
+                    int v = Integer.parseInt(h, 16);
+                    return new int[]{(v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF};
+                } catch (NumberFormatException ignored) {
+                    // fall through
+                }
+            }
+        }
+        return new int[]{(def >> 16) & 0xFF, (def >> 8) & 0xFF, def & 0xFF};
+    }
+
     /** 异步拉一次最新版本，供版本章节显示；GUI 每次打开都会重读 */
     public void ensureLatest(Player player) {
         plugin.fetchReleaseAsync(rel -> {
@@ -217,7 +264,7 @@ public final class GuideBook implements Listener {
             return;
         }
         MenuHolder holder = new MenuHolder(false, null);
-        Inventory inv = Bukkit.createInventory(holder, 54, color("§0以太之境 · 指南"));
+        Inventory inv = Bukkit.createInventory(holder, 54, gradient(displayName, colorFrom, colorTo));
         holder.bind(inv);
         frame(inv, "§0以太之境 · 指南");
         int[] slots = {10, 12, 14, 16};
@@ -244,7 +291,7 @@ public final class GuideBook implements Listener {
             return;
         }
         MenuHolder holder = new MenuHolder(true, chapter);
-        Inventory inv = Bukkit.createInventory(holder, 54, color("§0" + chapterName(chapter)));
+        Inventory inv = Bukkit.createInventory(holder, 54, gradient(chapterName(chapter), colorFrom, colorTo));
         holder.bind(inv);
         frame(inv, "§0" + chapterName(chapter));
 
