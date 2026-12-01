@@ -121,14 +121,22 @@ public final class EcoEnchantsCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 java.util.List<String> chapters = java.util.List.of("version", "content", "updates", "credits");
-                if (sub.equals("give") || chapters.contains(sub)) {
+                if (chapters.contains(sub)) {
                     Player target = resolvePlayer(sender, args.length > 2 ? args[2] : null);
                     if (target == null) {
                         return true;
                     }
-                    ItemStack book = sub.equals("give")
-                            ? gb.buildBook()
-                            : gb.buildBook(java.util.List.of(sub));
+                    gb.openChapter(target, sub);
+                    sender.sendMessage(manager.prefix() + manager.color(
+                            "&a已为 &e" + target.getName() + " &a打开章节 &e" + sub + "&a。"));
+                    return true;
+                }
+                if (sub.equals("give")) {
+                    Player target = resolvePlayer(sender, args.length > 2 ? args[2] : null);
+                    if (target == null) {
+                        return true;
+                    }
+                    ItemStack book = gb.buildBook();
                     if (target.getInventory().firstEmpty() == -1) {
                         target.getWorld().dropItemNaturally(target.getLocation(), book);
                     } else {
@@ -136,11 +144,11 @@ public final class EcoEnchantsCommand implements CommandExecutor, TabCompleter {
                     }
                     gb.ensureLatest(target);
                     sender.sendMessage(manager.prefix() + manager.color(
-                            "&a已给予 &e" + target.getName() + " &a手册（" + (sub.equals("give") ? "全部章节" : sub) + "）。"));
+                            "&a已给予 &e" + target.getName() + " &a一本《以太之境 · 指南》，右键打开菜单。"));
                     return true;
                 }
                 sender.sendMessage(manager.prefix() + manager.color(
-                        "&c用法：/aeath book [menu|version|content|updates|credits] [玩家]"));
+                        "&c用法：/aeath book [give|menu|version|content|updates|credits] [玩家]"));
                 return true;
             }
             case "attrs", "elements" -> {

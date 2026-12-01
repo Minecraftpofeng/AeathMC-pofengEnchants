@@ -8,7 +8,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -17,17 +19,21 @@ import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
- * 新手手册（v1.4.11.0）。
+ * 指南书（v1.4.11.2）。
  *
- * 1. /aeath book 给玩家一本成书，书内就是目录：I 插件版本（当前 / 最新 / 下载链接，与 OP 后台一致）
- *    II 插件内容与介绍 + 最新更新内容  III 鸣谢名单（以太之境工作室 Aether Studio / 感谢下载 / 总开发 Minecraft_pofeng）。
- * 2. /aeath book menu 打开 GUI 菜单，点条目直接拿对应章节的小册子。
- * 3. config.yml 的 book.on-join：1 表示玩家进服自动发放，0 表示不发放；book.once：1 只发一次。
- * 4. 每章节都有独立开关（page-version / page-content / page-updates / page-credits，1 开 0 关）。
+ * /aeath book 发一本书；右手拿着书右键 → 打开卷轴菜单（目录 GUI）；
+ * 点目录里的选项 → 切到对应章节 GUI，章节里全是命名牌：牌子名是标题，lore 是介绍。
+ * 书本身只有封面、使用说明与目录文字。
+ *
+ * config.yml 的 book 段控制进服发放与章节开关（1 开 / 0 关）。
  */
 public final class GuideBook implements Listener {
 
@@ -35,11 +41,11 @@ public final class GuideBook implements Listener {
 
     private final EcoClonePlugin plugin;
     private final NamespacedKey bookKey;
-    private final NamespacedKey chaptersKey;
     private final NamespacedKey givenKey;
-    private final NamespacedKey navKey;
-    private final NamespacedKey wholeKey;
+    private final NamespacedKey openKey;
+    private final NamespacedKey backKey;
     private final NamespacedKey closeKey;
+    private final NamespacedKey chapterNavKey;
 
     private boolean onJoin = true;
     private boolean once = true;
@@ -53,14 +59,17 @@ public final class GuideBook implements Listener {
     private String latestTag;
     private String latestUrl;
 
+    /** 双手都拿书时 Bukkit 会触发两次事件，做个 400ms 去抖 */
+    private final Map<UUID, Long> lastOpen = new HashMap<>();
+
     public GuideBook(EcoClonePlugin plugin) {
         this.plugin = plugin;
         this.bookKey = new NamespacedKey(plugin, "guidebook");
-        this.chaptersKey = new NamespacedKey(plugin, "guide-chapters");
         this.givenKey = new NamespacedKey(plugin, "guide-given");
-        this.navKey = new NamespacedKey(plugin, "guide-nav");
-        this.wholeKey = new NamespacedKey(plugin, "guide-whole");
+        this.openKey = new NamespacedKey(plugin, "guide-open");
+        this.backKey = new NamespacedKey(plugin, "guide-back");
         this.closeKey = new NamespacedKey(plugin, "guide-close");
+        this.chapterNavKey = new NamespacedKey(plugin, "guide-chapter-nav");
         reload();
     }
 
@@ -119,9 +128,9 @@ public final class GuideBook implements Listener {
         return list;
     }
 
-    // ---------- 书本内容 ----------
+    // ---------- 书本 ----------
 
-    public ItemStack buildBook(List<String> chapters) {
+    public ItemStack buildBook() {
         ItemStack book = new ItemStack(Material.WRITTEN_BOOK);
         BookMeta meta = (BookMeta) book.getItemMeta();
         if (meta == null) {
@@ -129,58 +138,316 @@ public final class GuideBook implements Listener {
         }
         meta.setTitle(color(title));
         meta.setAuthor(color(author));
-        List<List<String>> pages = new ArrayList<>();
-        pages.add(coverPage());
-        if (!chapters.isEmpty()) {
-            pages.add(tocPage(chapters));
+        meta.addPage(String.join("\n", List.of(
+                "§8§m··············",
+                "§0§l以太之境",
+                "§0§lAeathMC 指南",
+                "§8§m··············",
+                "§8以太之境工作室",
+                "§8Aether Studio",
+                "",
+                "§0欢迎来到以太之境。"
+        )));
+        meta.addPage(String.join("\n", List.of(
+                "§0§l怎么用这本书",
+                "§8§m··············",
+                "§0右手拿着它",
+                "§0右键（不用潜行）",
+                "§0就会打开卷轴菜单",
+                "",
+                "§8也可以直接输入",
+                "§8/aeath book menu",
+                "§8打开同样的菜单"
+        )));
+        List<String> toc = new ArrayList<>();
+        toc.add("§0§l目录");
+        toc.add("§8§m··············");
+        for (String c : enabledChapters()) {
+            toc.add("§8· §0" + chapterName(c));
         }
-        for (String c : chapters) {
-            pages.addAll(chapterPages(c));
-        }
-        for (List<String> page : pages) {
-            meta.addPage(String.join("\n", page));
-        }
+        toc.add("§8§m··············");
+        toc.add("§8点菜单里的选项");
+        toc.add("§8即可进入该章节");
+        meta.addPage(String.join("\n", toc));
         meta.getPersistentDataContainer().set(bookKey, PersistentDataType.BYTE, (byte) 1);
-        meta.getPersistentDataContainer().set(chaptersKey, PersistentDataType.STRING, String.join(",", chapters));
         book.setItemMeta(meta);
         return book;
     }
 
-    public ItemStack buildBook() {
-        return buildBook(enabledChapters());
+    public void give(Player player) {
+        ItemStack book = buildBook();
+        if (player.getInventory().firstEmpty() == -1) {
+            player.getWorld().dropItemNaturally(player.getLocation(), book);
+        } else {
+            player.getInventory().addItem(book);
+        }
     }
 
     private String color(String s) {
         return plugin.manager().color(s);
     }
 
-    private List<String> coverPage() {
-        List<String> p = new ArrayList<>();
-        p.add("§8§m··············");
-        p.add("§0§l以太之境");
-        p.add("§0§lAeathMC 指南");
-        p.add("§8§m··············");
-        p.add("§8以太之境工作室");
-        p.add("§8Aether Studio");
-        p.add("");
-        p.add("§0欢迎来到以太之境。");
-        p.add("§0这本书里写着插件");
-        p.add("§0的全部内容与更新。");
-        return p;
+    /** 异步拉一次最新版本，供版本章节显示；GUI 每次打开都会重读 */
+    public void ensureLatest(Player player) {
+        plugin.fetchReleaseAsync(rel -> {
+            if (rel == null) {
+                return;
+            }
+            latestTag = rel[0];
+            latestUrl = rel[1];
+        });
     }
 
-    private List<String> tocPage(List<String> chapters) {
-        List<String> p = new ArrayList<>();
-        p.add("§0§l目录");
-        int i = 0;
-        for (String c : chapters) {
-            i++;
-            p.add("§8" + roman(i) + "  §0" + chapterName(c));
+    private boolean isGuide(ItemStack item) {
+        if (item == null || item.getType() != Material.WRITTEN_BOOK || !item.hasItemMeta()) {
+            return false;
         }
-        p.add("§8§m··············");
-        p.add("§8/aeath book menu");
-        p.add("§8打开卷轴菜单");
-        return p;
+        return item.getItemMeta().getPersistentDataContainer()
+                .has(bookKey, PersistentDataType.BYTE);
+    }
+
+    // ---------- 卷轴 GUI ----------
+
+    /** 目录 GUI */
+    public void openMenu(Player player) {
+        List<String> chapters = enabledChapters();
+        if (chapters.isEmpty()) {
+            player.sendMessage(plugin.manager().prefix() + plugin.manager().color(
+                    "&c所有章节都被 config.yml 关掉了（page-version / page-content / page-updates / page-credits）。"));
+            return;
+        }
+        MenuHolder holder = new MenuHolder(false, null);
+        Inventory inv = Bukkit.createInventory(holder, 54, color("§0以太之境 · 指南"));
+        holder.bind(inv);
+        frame(inv, "§0以太之境 · 指南");
+        int[] slots = {10, 12, 14, 16};
+        for (int i = 0; i < chapters.size() && i < slots.length; i++) {
+            String c = chapters.get(i);
+            ItemStack item = icon(chapterIcon(c), "§b" + roman(i + 1) + "  §f" + chapterName(c),
+                    List.of("§7" + chapterSummary(c), "§8点击进入该章节"));
+            pdcBytes(item, openKey, c.getBytes(StandardCharsets.UTF_8));
+            inv.setItem(slots[i], item);
+        }
+        inv.setItem(45, icon(Material.BOOK, "§a领取整本", List.of("§8再拿一本书备用")));
+        inv.setItem(49, icon(Material.BARRIER, "§c关闭", List.of()));
+        inv.setItem(51, icon(Material.PAPER, "§8目录 / Index",
+                List.of("§8共 " + chapters.size() + " 个章节")));
+        pdcByte(inv.getItem(45), chapterNavKey, (byte) -2);
+        pdcByte(inv.getItem(49), closeKey, (byte) 1);
+        player.openInventory(inv);
+    }
+
+    /** 章节 GUI：一页命名牌，名字是标题，lore 是介绍 */
+    public void openChapter(Player player, String chapter) {
+        if (!enabled(chapter)) {
+            player.sendMessage(plugin.manager().prefix() + plugin.manager().color("&c该章节已在 config.yml 关闭。"));
+            return;
+        }
+        MenuHolder holder = new MenuHolder(true, chapter);
+        Inventory inv = Bukkit.createInventory(holder, 54, color("§0" + chapterName(chapter)));
+        holder.bind(inv);
+        frame(inv, "§0" + chapterName(chapter));
+
+        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
+        List<Entry> entries = entriesOf(chapter);
+        for (int i = 0; i < slots.length && i < entries.size(); i++) {
+            Entry e = entries.get(i);
+            inv.setItem(slots[i], icon(Material.NAME_TAG, e.name(), e.lore()));
+        }
+        inv.setItem(28, icon(Material.PAPER, "§8§o" + chapterName(chapter),
+                List.of("§8上面是本章介绍", "§8命名牌名字 = 标题", "§8灰色字 = lore 说明")));
+
+        List<String> chapters = enabledChapters();
+        int idx = chapters.indexOf(chapter);
+        String prev = chapters.get((idx + chapters.size() - 1) % chapters.size());
+        String next = chapters.get((idx + 1) % chapters.size());
+        inv.setItem(45, icon(Material.ARROW, "§e返回目录", List.of("§8回到卷轴目录")));
+        inv.setItem(47, icon(Material.ARROW, "§e◀ " + chapterName(prev), List.of("§8上一章")));
+        inv.setItem(49, icon(Material.BARRIER, "§c关闭", List.of()));
+        inv.setItem(51, icon(Material.PAPER, "§8" + roman(idx + 1) + "  " + chapterName(chapter),
+                List.of("§8第 " + (idx + 1) + " / " + chapters.size() + " 章")));
+        inv.setItem(53, icon(Material.ARROW, "§e" + chapterName(next) + " ▶", List.of("§8下一章")));
+        pdcByte(inv.getItem(45), backKey, (byte) 1);
+        pdcByte(inv.getItem(47), chapterNavKey, (byte) -1);
+        pdcByte(inv.getItem(49), closeKey, (byte) 1);
+        pdcByte(inv.getItem(53), chapterNavKey, (byte) 1);
+        player.openInventory(inv);
+    }
+
+    private String chapterSummary(String chapter) {
+        return switch (chapter) {
+            case "version" -> "当前版本 / 最新版本 / 下载地址";
+            case "content" -> "十二元素 / 233 附魔 / 宝石 / 神器";
+            case "updates" -> "最近更新与升级方式";
+            case "credits" -> "以太之境工作室与开发者";
+            default -> "";
+        };
+    }
+
+    private Material chapterIcon(String chapter) {
+        return switch (chapter) {
+            case "version" -> Material.ENCHANTED_BOOK;
+            case "content" -> Material.BOOK;
+            case "updates" -> Material.WRITABLE_BOOK;
+            default -> Material.NAME_TAG;
+        };
+    }
+
+    /** 卷轴外观：羊皮纸铺底 + 上下木轴 + 两侧卷边 + 顶轴木牌 */
+    private void frame(Inventory inv, String header) {
+        ItemStack parchment = icon(Material.PAPER, "§r", List.of());
+        ItemStack border = icon(Material.BROWN_STAINED_GLASS_PANE, "§r", List.of());
+        for (int i = 0; i < 54; i++) {
+            inv.setItem(i, parchment);
+        }
+        for (int i = 0; i <= 8; i++) {
+            inv.setItem(i, border);
+            inv.setItem(45 + i, border);
+        }
+        for (int r = 1; r <= 4; r++) {
+            inv.setItem(r * 9, border);
+            inv.setItem(r * 9 + 8, border);
+        }
+        inv.setItem(4, icon(Material.OAK_SIGN, header, List.of("§8Aether Studio")));
+    }
+
+    private record Entry(String name, List<String> lore) {
+    }
+
+    /** 每章的命名牌条目：名字 = 标题，lore = 介绍 */
+    private List<Entry> entriesOf(String chapter) {
+        List<Entry> list = new ArrayList<>();
+        switch (chapter) {
+            case "version" -> {
+                list.add(new Entry("§b当前版本 / Current", List.of(
+                        "§7正在运行：§f" + plugin.getDescription().getVersion(),
+                        "§7jar：§fAeathMC-pofengEnchants.jar")));
+                list.add(new Entry("§b最新版本 / Latest", List.of(
+                        "§7最新 tag：§f" + (latestTag == null ? "§7检测中…" : latestTag),
+                        "§7来源：GitHub Releases",
+                        "§8与 /aeath update、OP 进服提示同源")));
+                list.add(new Entry("§b更新状态 / Status", List.of(
+                        "§7" + stateLine(),
+                        "§7重开本界面即重新读取")));
+                list.add(new Entry("§bGitHub 发布页", List.of(
+                        "§7https://github.com/Minecraftpofeng",
+                        "§7/AeathMC-pofengEnchants/releases")));
+                list.add(new Entry("§bSpigotMC 资源页", List.of(
+                        "§7https://www.spigotmc.org",
+                        "§7/resources/aeathmc-pofengenchants-rpg.139838")));
+                list.add(new Entry("§b检测更新指令", List.of(
+                        "§7/aeath update",
+                        "§8控制台也能执行，输出与这里一致")));
+            }
+            case "content" -> {
+                list.add(new Entry("§6十二元素 / Elements", List.of(
+                        "§7风 雨 雷 火 水 冰",
+                        "§7土 光 暗 毒 虚空 自然",
+                        "§8每点元素都有独立战斗效果")));
+                list.add(new Entry("§6233 个附魔 / Enchants", List.of(
+                        "§7全部自定义附魔书",
+                        "§7附魔台 / 战利品箱 / 钓鱼",
+                        "§7村民柜台 / 生物掉落 / 拖拽")));
+                list.add(new Entry("§6宝石 / Gems", List.of(
+                        "§7装备开槽后镶嵌",
+                        "§7/aeath gems 看全部宝石",
+                        "§7/aeath geminfo 看手持槽位")));
+                list.add(new Entry("§6神器 / Artifacts", List.of(
+                        "§7专属粒子与强力特效",
+                        "§7/aeath artifact 获取")));
+                list.add(new Entry("§6防具 / Armor", List.of(
+                        "§7无尽防具套装",
+                        "§7每件带独立触发效果")));
+                list.add(new Entry("§6指令速查 / Commands", List.of(
+                        "§7/aeath help 全部子命令",
+                        "§7/enchantinfo <键> 看单个附魔",
+                        "§7/aeath attrs 看元素面板")));
+            }
+            case "updates" -> {
+                list.add(new Entry("§dv1.4.11.2 右键开菜单", List.of(
+                        "§7书右键直接打开卷轴 GUI",
+                        "§7目录选中 → 切章节 GUI")));
+                list.add(new Entry("§dv1.4.11.1 卷轴菜单", List.of(
+                        "§7羊皮纸 + 上下木轴界面",
+                        "§7左右翻页 / 页码 / 整本领取")));
+                list.add(new Entry("§dv1.4.10.0 元素系统", List.of(
+                        "§7十二元素真实生效",
+                        "§7233 附魔全部配元素",
+                        "§7移除旧数值属性层")));
+                list.add(new Entry("§d升级方式 / Update", List.of(
+                        "§7替换 jar → 重启服务器",
+                        "§7或 /aeath reload 重载配置",
+                        "§8老 config.yml 需补 book 段")));
+            }
+            case "credits" -> {
+                list.add(new Entry("§e以太之境工作室", List.of(
+                        "§7Aether Studio",
+                        "§8全部内容与美术的署名方")));
+                list.add(new Entry("§e总开发", List.of(
+                        "§7Minecraft_pofeng",
+                        "§8插件本体 / 附魔 / 配置")));
+                list.add(new Entry("§e感谢下载", List.of(
+                        "§7感谢每一位玩家",
+                        "§7在以太之境的陪伴")));
+            }
+            default -> {
+            }
+        }
+        return list;
+    }
+
+    private String stateLine() {
+        if (latestTag == null) {
+            return "§7检测中，稍后重开界面";
+        }
+        return latestTag.equalsIgnoreCase(plugin.getDescription().getVersion())
+                ? "§a已是最新 up to date"
+                : "§e发现新版 available：" + latestTag;
+    }
+
+    private ItemStack icon(Material material, String name, List<String> lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return item;
+        }
+        if (!name.equals("§r")) {
+            meta.displayName(net.kyori.adventure.text.Component.text(color(name)));
+        }
+        List<net.kyori.adventure.text.Component> lines = new ArrayList<>();
+        for (String l : lore) {
+            lines.add(net.kyori.adventure.text.Component.text(color(l)));
+        }
+        meta.lore(lines);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private void pdcBytes(ItemStack item, NamespacedKey key, byte[] value) {
+        if (item == null || !item.hasItemMeta()) {
+            return;
+        }
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE_ARRAY, value);
+        item.setItemMeta(meta);
+    }
+
+    private void pdcByte(ItemStack item, NamespacedKey key, byte value) {
+        if (item == null || !item.hasItemMeta()) {
+            return;
+        }
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, value);
+        item.setItemMeta(meta);
+    }
+
+    private String readChapter(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return null;
+        }
+        byte[] raw = item.getItemMeta().getPersistentDataContainer()
+                .get(openKey, PersistentDataType.BYTE_ARRAY);
+        return raw == null ? null : new String(raw, StandardCharsets.UTF_8);
     }
 
     private String roman(int i) {
@@ -202,298 +469,30 @@ public final class GuideBook implements Listener {
         };
     }
 
-    private List<List<String>> chapterPages(String chapter) {
-        List<List<String>> pages = new ArrayList<>();
-        switch (chapter) {
-            case "version" -> {
-                List<String> p = new ArrayList<>();
-                p.add("§0§lI 插件版本");
-                p.add("§8当前版本 / current");
-                p.add("§f" + plugin.getDescription().getVersion());
-                p.add("");
-                p.add("§8最新版本 / latest");
-                p.add("§f" + (latestTag == null ? "§7检测中…" : latestTag));
-                p.add("§8" + (latestTag == null ? "稍后重看本书" : stateLine()));
-                p.add("");
-                p.add("§8下载地址");
-                p.add("§8GitHub 发布页");
-                p.add("§8github.com/Minecraftpofeng");
-                p.add("§8SpigotMC 资源 139838");
-                pages.add(p);
-            }
-            case "content" -> {
-                List<String> a = new ArrayList<>();
-                a.add("§0§lII 插件内容");
-                a.add("§8元素 / Element");
-                a.add("§0风 雨 雷 火 水 冰");
-                a.add("§0土 光 暗 毒 虚空 自然");
-                a.add("§8十二元素真实生效");
-                a.add("§8附魔 / Enchant");
-                a.add("§0233 个自定义附魔");
-                a.add("§8附魔台 战利品 钓鱼");
-                a.add("§8村民 掉落 拖拽");
-                pages.add(a);
-                List<String> b = new ArrayList<>();
-                b.add("§8宝石 / Gem");
-                b.add("§8神器 / Artifact");
-                b.add("§8无尽防具套装");
-                b.add("§8条件与触发器");
-                b.add("§8指令 /aeath help");
-                b.add("§8附魔详情 /enchantinfo");
-                b.add("§8元素面板 /aeath attrs");
-                pages.add(b);
-            }
-            case "updates" -> {
-                List<String> p = new ArrayList<>();
-                p.add("§0§l最新更新");
-                p.add("§fv1.4.10.0");
-                p.add("§0元素系统上线");
-                p.add("§8十二元素真实生效");
-                p.add("§8233 附魔全部配元素");
-                p.add("§8移除旧的数值属性层");
-                p.add("§8新增 /aeath attrs");
-                p.add("§8新增本书 /aeath book");
-                p.add("");
-                p.add("§8控制台 /aeath update");
-                p.add("§8可查最新版本");
-                pages.add(p);
-            }
-            case "credits" -> {
-                List<String> p = new ArrayList<>();
-                p.add("§0§lIII 鸣谢");
-                p.add("§8以太之境工作室");
-                p.add("§8Aether Studio");
-                p.add("§8§m··············");
-                p.add("§0感谢下载");
-                p.add("§0总开发");
-                p.add("§8Minecraft_pofeng");
-                p.add("");
-                p.add("§8感谢每一位玩家");
-                p.add("§8在以太之境的陪伴");
-                pages.add(p);
-            }
-            default -> {
-            }
-        }
-        return pages;
-    }
-
-    private String stateLine() {
-        String cur = plugin.getDescription().getVersion();
-        if (latestTag == null) {
-            return "§7稍后重看本书";
-        }
-        return latestTag.equalsIgnoreCase(cur) ? "§a已是最新 up to date" : "§e有新版 available";
-    }
-
-    // ---------- 发放与菜单 ----------
-
-    public boolean onJoinEnabled() {
-        return onJoin;
-    }
-
-    public void give(Player player) {
-        ItemStack book = buildBook();
-        if (player.getInventory().firstEmpty() == -1) {
-            player.getWorld().dropItemNaturally(player.getLocation(), book);
-        } else {
-            player.getInventory().addItem(book);
-        }
-    }
-
-    /** 异步补上最新版本号，拿到后刷新玩家背包里的手册 */
-    public void ensureLatest(Player player) {
-        plugin.fetchReleaseAsync(rel -> {
-            if (rel == null) {
-                return;
-            }
-            latestTag = rel[0];
-            latestUrl = rel[1];
-            refreshBooks(player);
-        });
-    }
-
-    /** 重新生成背包与副手里的手册（保留原章节组合） */
-    public void refreshBooks(Player player) {
-        ItemStack[] contents = player.getInventory().getContents();
-        for (int slot = 0; slot < contents.length; slot++) {
-            ItemStack item = contents[slot];
-            if (!isGuide(item)) {
-                continue;
-            }
-            String csv = item.getItemMeta().getPersistentDataContainer()
-                    .get(chaptersKey, PersistentDataType.STRING);
-            List<String> chapters = new ArrayList<>();
-            if (csv != null && !csv.isBlank()) {
-                for (String c : csv.split(",")) {
-                    if (enabled(c)) {
-                        chapters.add(c);
-                    }
-                }
-            }
-            if (chapters.isEmpty()) {
-                chapters = enabledChapters();
-            }
-            player.getInventory().setItem(slot, buildBook(chapters));
-        }
-    }
-
-    private boolean isGuide(ItemStack item) {
-        if (item == null || item.getType() != Material.WRITTEN_BOOK || !item.hasItemMeta()) {
-            return false;
-        }
-        return item.getItemMeta().getPersistentDataContainer()
-                .has(bookKey, PersistentDataType.BYTE);
-    }
-
-    /** 卷轴式菜单：一章一页，左右翻页，点条目领该章小册子 */
-    public void openMenu(Player player) {
-        openMenu(player, 0);
-    }
-
-    public void openMenu(Player player, int page) {
-        List<String> pages = enabledChapters();
-        if (pages.isEmpty()) {
-            player.sendMessage(plugin.manager().prefix() + plugin.manager().color(
-                    "&c所有章节都被 config.yml 关掉了（page-version / page-content / page-updates / page-credits）。"));
-            return;
-        }
-        int total = pages.size();
-        if (page < 0) {
-            page = total - 1;
-        }
-        if (page >= total) {
-            page = 0;
-        }
-        String chapter = pages.get(page);
-        MenuHolder holder = new MenuHolder(page, total, chapter);
-        Inventory inv = Bukkit.createInventory(holder, 54, color("§0以太之境 · 指南"));
-        holder.bind(inv);
-
-        ItemStack parchment = icon(Material.PAPER, "§r", List.of());
-        ItemStack border = icon(Material.BROWN_STAINED_GLASS_PANE, "§r", List.of());
-        for (int i = 0; i < 54; i++) {
-            inv.setItem(i, parchment);
-        }
-        for (int i = 0; i <= 8; i++) {
-            inv.setItem(i, border);
-            inv.setItem(45 + i, border);
-        }
-        for (int r = 1; r <= 4; r++) {
-            inv.setItem(r * 9, border);
-            inv.setItem(r * 9 + 8, border);
-        }
-        // 卷轴顶轴上的书名
-        inv.setItem(4, icon(Material.OAK_SIGN, "§0以太之境 · 指南", List.of("§8Aether Studio")));
-
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
-        List<Entry> entries = entriesOf(chapter);
-        for (int i = 0; i < slots.length && i < entries.size(); i++) {
-            Entry e = entries.get(i);
-            ItemStack item = icon(e.material(), e.name(), e.lore());
-            inv.setItem(slots[i], item);
-        }
-        // 页脚
-        inv.setItem(28, icon(Material.PAPER, "§8§o" + chapterName(chapter), List.of("§8本页 · 点条目领取")));
-        inv.setItem(32, icon(Material.PAPER, "§8§o点击条目", List.of("§8领取该章节成书")));
-
-        inv.setItem(45, icon(Material.ARROW, "§e◀ 上一页", List.of("§8" + chapterName(pages.get((page + total - 1) % total)))));
-        inv.setItem(47, icon(Material.BOOK, "§a领取整本", List.of("§8四个章节合成一本")));
-        inv.setItem(49, icon(Material.BARRIER, "§c关闭", List.of()));
-        inv.setItem(51, icon(Material.PAPER, "§8第 " + (page + 1) + " / " + total + " 页",
-                List.of("§8" + roman(page + 1) + " " + chapterName(chapter))));
-        inv.setItem(53, icon(Material.ARROW, "§e下一页 ▶", List.of("§8" + chapterName(pages.get((page + 1) % total)))));
-
-        pdc(inv.getItem(45), navKey, (byte) -1);
-        pdc(inv.getItem(53), navKey, (byte) 1);
-        pdc(inv.getItem(47), wholeKey, (byte) 1);
-        pdc(inv.getItem(49), closeKey, (byte) 1);
-        player.openInventory(inv);
-    }
-
-    private record Entry(Material material, String name, List<String> lore) {
-    }
-
-    private List<Entry> entriesOf(String chapter) {
-        List<Entry> list = new ArrayList<>();
-        switch (chapter) {
-            case "version" -> {
-                list.add(new Entry(Material.ENCHANTED_BOOK, "§b当前版本", List.of(
-                        "§f" + plugin.getDescription().getVersion(), "§8已加载的运行版本")));
-                list.add(new Entry(Material.MAP, "§b最新版本", List.of(
-                        "§f" + (latestTag == null ? "§7检测中…" : latestTag),
-                        "§8GitHub Releases 最新 tag")));
-                list.add(new Entry(Material.COMPASS, "§b更新检测", List.of(
-                        "§8与 OP / 控制台一致", "§8/aeath update 同源" + (latestTag == null ? "" : " · " + stateLine()))));
-                list.add(new Entry(Material.BOOK, "§bGitHub 下载", List.of(
-                        "§8github.com/Minecraftpofeng", "§8/AeathMC-pofengEnchants")));
-                list.add(new Entry(Material.BOOK, "§bSpigotMC 下载", List.of(
-                        "§8spigotmc.org", "§8/resources/139838")));
-                list.add(new Entry(Material.PAPER, "§b版本页说明", List.of(
-                        "§8书页会异步刷新最新 tag", "§8重看一次即更新")));
-            }
-            case "content" -> {
-                list.add(new Entry(Material.BLAZE_POWDER, "§6十二元素", List.of(
-                        "§7风 雨 雷 火 水 冰", "§7土 光 暗 毒 虚空 自然")));
-                list.add(new Entry(Material.ENCHANTED_BOOK, "§6233 个附魔", List.of(
-                        "§7附魔台 战利品 钓鱼", "§7村民 掉落 拖拽")));
-                list.add(new Entry(Material.EMERALD, "§6宝石系统", List.of(
-                        "§7开槽 / 镶嵌 / 取出", "§8/aeath gems")));
-                list.add(new Entry(Material.NETHER_STAR, "§6神器与防具", List.of(
-                        "§7无尽套装 · 专属特效")));
-                list.add(new Entry(Material.WRITABLE_BOOK, "§6指令速查", List.of(
-                        "§8/aeath help", "§8/enchantinfo <键>")));
-                list.add(new Entry(Material.PAPER, "§6获取渠道", List.of(
-                        "§7附魔台 战利品箱", "§7村民柜台 生物掉落")));
-            }
-            case "updates" -> {
-                list.add(new Entry(Material.WRITABLE_BOOK, "§dv1.4.11.0 指南手册", List.of(
-                        "§7新增 /aeath book", "§7卷轴菜单 + 进服发放开关")));
-                list.add(new Entry(Material.WRITABLE_BOOK, "§dv1.4.10.0 元素系统", List.of(
-                        "§7十二元素真实生效", "§7233 附魔全部配元素")));
-                list.add(new Entry(Material.CLOCK, "§d如何更新", List.of(
-                        "§8替换 jar → /aeath reload", "§8或 /aeath update 看版本")));
-            }
-            case "credits" -> {
-                list.add(new Entry(Material.NAME_TAG, "§e以太之境工作室", List.of(
-                        "§8Aether Studio")));
-                list.add(new Entry(Material.GOLD_INGOT, "§e总开发", List.of(
-                        "§8Minecraft_pofeng")));
-                list.add(new Entry(Material.PAPER, "§e感谢下载", List.of(
-                        "§8感谢每一位玩家", "§8在以太之境的陪伴")));
-            }
-            default -> {
-            }
-        }
-        return list;
-    }
-
-    private ItemStack icon(Material material, String name, List<String> lore) {
-        ItemStack item = new ItemStack(material);
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null) {
-            return item;
-        }
-        meta.displayName(net.kyori.adventure.text.Component.text(color(name)));
-        List<net.kyori.adventure.text.Component> lines = new ArrayList<>();
-        for (String l : lore) {
-            lines.add(net.kyori.adventure.text.Component.text(color(l)));
-        }
-        meta.lore(lines);
-        item.setItemMeta(meta);
-        return item;
-    }
-
-    private void pdc(ItemStack item, NamespacedKey key, byte value) {
-        if (item == null || !item.hasItemMeta()) {
-            return;
-        }
-        ItemMeta meta = item.getItemMeta();
-        meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, value);
-        item.setItemMeta(meta);
-    }
-
     // ---------- 事件 ----------
+
+    /** 右手拿着指南书右键 → 打开卷轴目录 */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onInteract(PlayerInteractEvent event) {
+        Action a = event.getAction();
+        if (a != Action.RIGHT_CLICK_AIR && a != Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
+        ItemStack used = event.getItem();
+        if (!isGuide(used)) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        UUID id = event.getPlayer().getUniqueId();
+        Long last = lastOpen.get(id);
+        if (last != null && now - last < 400L) {
+            event.setCancelled(true);
+            return;
+        }
+        lastOpen.put(id, now);
+        event.setCancelled(true);
+        openMenu(event.getPlayer());
+    }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
@@ -512,7 +511,7 @@ public final class GuideBook implements Listener {
             give(p);
             p.getPersistentDataContainer().set(givenKey, PersistentDataType.BYTE, (byte) 1);
             p.sendMessage(plugin.manager().prefix() + plugin.manager().color(
-                    "&a已收到《以太之境 · 指南》，输入 &e/aeath book menu &a打开卷轴菜单。"));
+                    "&a已收到《以太之境 · 指南》，&e右键 &a这本书打开卷轴菜单。"));
             ensureLatest(p);
         }, 20L);
     }
@@ -536,48 +535,47 @@ public final class GuideBook implements Listener {
             p.closeInventory();
             return;
         }
-        if (data.has(wholeKey, PersistentDataType.BYTE)) {
-            p.closeInventory();
-            p.getInventory().addItem(buildBook());
-            p.sendMessage(plugin.manager().prefix() + plugin.manager().color("&a已领取整本《以太之境 · 指南》。"));
-            ensureLatest(p);
+        if (data.has(backKey, PersistentDataType.BYTE)) {
+            openMenu(p);
             return;
         }
-        Byte nav = data.get(navKey, PersistentDataType.BYTE);
+        Byte nav = data.get(chapterNavKey, PersistentDataType.BYTE);
         if (nav != null) {
-            openMenu(p, holder.page() + nav);
+            if (nav == -2) {
+                p.closeInventory();
+                p.getInventory().addItem(buildBook());
+                p.sendMessage(plugin.manager().prefix() + plugin.manager().color("&a已领取一本《以太之境 · 指南》。"));
+                return;
+            }
+            List<String> chapters = enabledChapters();
+            int idx = chapters.indexOf(holder.chapter());
+            if (idx < 0) {
+                openMenu(p);
+                return;
+            }
+            int target = (idx + nav + chapters.size()) % chapters.size();
+            openChapter(p, chapters.get(target));
             return;
         }
-        // 其余条目：领取当前页的章节
-        String chapter = holder.chapter();
-        if (chapter == null) {
-            return;
+        String chapter = readChapter(clicked);
+        if (chapter != null) {
+            openChapter(p, chapter);
         }
-        p.closeInventory();
-        p.getInventory().addItem(buildBook(List.of(chapter)));
-        p.sendMessage(plugin.manager().prefix() + plugin.manager().color(
-                "&a已领取章节 &e" + chapterName(chapter) + "&a。"));
     }
 
-    /** 卷轴菜单用的 InventoryHolder */
+    /** 卷轴 GUI 的 InventoryHolder */
     public static final class MenuHolder implements InventoryHolder {
-        private final int page;
-        private final int total;
+        private final boolean chapterMode;
         private final String chapter;
         private Inventory inventory;
 
-        MenuHolder(int page, int total, String chapter) {
-            this.page = page;
-            this.total = total;
+        MenuHolder(boolean chapterMode, String chapter) {
+            this.chapterMode = chapterMode;
             this.chapter = chapter;
         }
 
-        public int page() {
-            return page;
-        }
-
-        public int total() {
-            return total;
+        public boolean chapterMode() {
+            return chapterMode;
         }
 
         public String chapter() {
